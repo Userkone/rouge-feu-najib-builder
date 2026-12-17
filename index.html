@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rouge Feu Najib — Builder 3DS</title>
+<meta name="description" content="Prépare ton package Rouge Feu natif 3DS depuis ton iPhone : dépose ta ROM, tout se fait localement dans ton navigateur.">
+<style>
+:root{
+  --rouge:#d62828; --rouge-fonce:#8f1d1d; --orange:#f68300; --vert:#009452;
+  --bleu:#3183ff; --creme:#fff8ec; --encre:#2b2118; --gris:#7a6a5c;
+  --carte:#ffffff; --bord:#ead9c2;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(180deg,#ffe9d2 0,#fff8ec 220px); color:var(--encre)}
+.bandeau{height:10px; display:flex}
+.bandeau div{flex:1}
+.bandeau .o{background:var(--orange)} .bandeau .w{background:#fff} .bandeau .v{background:var(--vert)} .bandeau .b{background:var(--bleu)}
+header{padding:28px 20px 8px; text-align:center}
+h1{margin:0; font-size:34px; letter-spacing:.5px; color:var(--rouge-fonce);
+  font-family:"Courier New",ui-monospace,monospace; text-transform:uppercase}
+h1 .flamme{color:var(--orange)}
+.sous-titre{margin:8px auto 0; max-width:520px; color:var(--gris); font-size:16px; line-height:1.45}
+main{max-width:640px; margin:0 auto; padding:18px 16px 40px}
+.carte{background:var(--carte); border:3px solid var(--bord); border-radius:18px;
+  padding:20px; margin:16px 0; box-shadow:0 4px 0 var(--bord)}
+.carte h2{margin:0 0 12px; font-size:19px; font-family:"Courier New",ui-monospace,monospace}
+.etape{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
+  border-radius:50%; background:var(--rouge); color:#fff; font-weight:700; margin-right:8px; font-size:15px}
+#drop{border:3px dashed var(--orange); border-radius:14px; padding:34px 16px; text-align:center;
+  background:#fff4e6; cursor:pointer; transition:background .15s,border-color .15s}
+#drop.survol{background:#ffe3c2; border-color:var(--rouge)}
+#drop .icone{font-size:44px; line-height:1}
+#drop p{margin:10px 0 4px; font-weight:600; font-size:17px}
+#drop small{color:var(--gris)}
+input[type=file]{display:none}
+#etat{margin-top:14px; font-size:15px; line-height:1.5; display:none}
+#etat .ligne{display:flex; gap:8px; align-items:flex-start; margin:6px 0}
+.ok{color:var(--vert); font-weight:700}
+.ko{color:var(--rouge); font-weight:700}
+.attente{color:var(--gris)}
+code{font-family:ui-monospace,"Courier New",monospace; font-size:12px; word-break:break-all;
+  background:#f6ecdc; padding:2px 6px; border-radius:6px}
+button{width:100%; border:0; border-radius:14px; padding:17px; font-size:18px; font-weight:700;
+  background:linear-gradient(180deg,var(--rouge),var(--rouge-fonce)); color:#fff; cursor:pointer;
+  box-shadow:0 4px 0 #5f1212}
+button:disabled{background:#cbb9a3; box-shadow:0 4px 0 #a68f72; cursor:not-allowed}
+button:active:not(:disabled){transform:translateY(2px); box-shadow:0 2px 0 #5f1212}
+#progres{height:10px; background:#f0e2cd; border-radius:99px; overflow:hidden; margin-top:14px; display:none}
+#progres div{height:100%; width:0; background:linear-gradient(90deg,var(--orange),var(--rouge)); transition:width .2s}
+ol{margin:0; padding-left:22px; line-height:1.65; font-size:15.5px}
+ol li{margin:7px 0}
+.note{font-size:14px; color:var(--gris); line-height:1.55}
+.privacy{display:flex; gap:10px; align-items:flex-start; background:#eaf6ee; border:2px solid #bfe6cc;
+  border-radius:14px; padding:14px 16px; font-size:15px; line-height:1.5}
+footer{text-align:center; color:var(--gris); font-size:13px; line-height:1.6; padding:0 20px 34px}
+footer a{color:var(--rouge-fonce)}
+@media (max-width:420px){ h1{font-size:27px} .carte{padding:16px} }
+</style>
+</head>
+<body>
+<div class="bandeau"><div class="o"></div><div class="w"></div><div class="v"></div><div class="b"></div></div>
+<header>
+  <h1>Rouge Feu <span class="flamme">Najib</span></h1>
+  <p class="sous-titre">Le portage natif Nintendo 3DS de Pokémon Rouge Feu.
+  Dépose ta ROM, récupère un package prêt pour ta carte SD — directement depuis ton iPhone.</p>
+</header>
+<main>
+  <div class="privacy">🔒 <div><strong>100 % local.</strong> Ta ROM est vérifiée et empaquetée
+  dans ton navigateur. Elle n’est <strong>jamais envoyée</strong> sur un serveur.</div></div>
+
+  <section class="carte">
+    <h2><span class="etape">1</span>Dépose ta ROM Rouge Feu</h2>
+    <div id="drop" role="button" aria-label="Choisir le fichier ROM">
+      <div class="icone">🎮</div>
+      <p>Touche ici pour choisir ta ROM</p>
+      <small>Pokémon FireRed US 1.0 · fichier .gba · 16 Mio</small>
+    </div>
+    <input type="file" id="fichier" accept=".gba,application/octet-stream">
+    <div id="etat"></div>
+  </section>
+
+  <section class="carte">
+    <h2><span class="etape">2</span>Génère ton package</h2>
+    <p class="note">Le ZIP contiendra le programme <code>rouge-feu-najib-v0.3dsx</code>
+    et ta ROM renommée <code>firered.gba</code>, déjà rangés dans les bons dossiers.</p>
+    <button id="generer" disabled>⬇️ Générer rouge-feu-najib.zip</button>
+    <div id="progres"><div></div></div>
+  </section>
+
+  <section class="carte">
+    <h2><span class="etape">3</span>Transfère sur ta 3DS (Wi-Fi)</h2>
+    <ol>
+      <li>Enregistre le ZIP dans l’app <strong>Fichiers</strong> de ton iPhone, puis décompresse-le (appui long → Décompresser).</li>
+      <li>Mets ton iPhone et ta 3DS sur le <strong>même Wi-Fi</strong> (à la maison uniquement).</li>
+      <li>Sur la 3DS, lance <strong>ftpd</strong> : note l’adresse affichée, du type <code>192.168.x.x:5000</code>. Laisse-le ouvert.</li>
+      <li>Sur l’iPhone, ouvre <strong>FTPc</strong> : serveur FTP simple, adresse = l’IP de la 3DS, port <strong>5000</strong>, sans identifiant ni mot de passe.</li>
+      <li>Envoie le dossier <code>3ds</code> décompressé à la racine de la carte SD (fusionne avec le dossier <code>3ds</code> existant).</li>
+      <li>Ferme ftpd, ouvre le <strong>Homebrew Launcher</strong> et lance <strong>Rouge Feu Najib</strong>.</li>
+    </ol>
+    <p class="note">En jeu : boutons et Circle Pad fonctionnent, la sauvegarde est conservée
+    dans <code>save.bin</code>. Pour quitter : <strong>L + R + START</strong> ou le bouton HOME.
+    Version v0 : pas encore de son, c’est normal.</p>
+  </section>
+</main>
+<footer>
+  Projet personnel de Najib, adapté d’<strong>Emerald 3DS by Zallax and contributors</strong>
+  (<a href="https://github.com/ZallaxDev/emerald-3ds">github.com/ZallaxDev/emerald-3ds</a>),
+  sous licence CC BY-NC-SA 4.0.<br>
+  Pokémon et Rouge Feu appartiennent à Nintendo / Creatures Inc. / GAME FREAK inc.
+  Ce site ne contient aucune donnée du jeu : la ROM vient de toi et reste sur ton appareil.
+</footer>
+
+<script>
+"use strict";
+const SHA1_ATTENDU = "41cb23d8dccc8ebd7c649cd8fbb58eeace6e2fdc"; // FireRed US 1.0
+const SHA1_11      = "dd5945db9b930750cb39d00c84da8571feebf417"; // FireRed US 1.1
+const TAILLE_ATTENDUE = 16777216;
+let romBuffer = null, romValide = false;
+
+const drop = document.getElementById("drop");
+const input = document.getElementById("fichier");
+const etat = document.getElementById("etat");
+const bouton = document.getElementById("generer");
+const progres = document.getElementById("progres");
+const barre = progres.querySelector("div");
+
+drop.addEventListener("click", () => input.click());
+["dragover","dragenter"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("survol"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("survol"); }));
+drop.addEventListener("drop", ev => { const f = ev.dataTransfer.files[0]; if (f) traiter(f); });
+input.addEventListener("change", () => { if (input.files[0]) traiter(input.files[0]); });
+
+function ligne(icone, classe, texte) {
+  return `<div class="ligne"><span class="${classe}">${icone}</span><div>${texte}</div></div>`;
+}
+function texteAscii(buf, debut, longueur) {
+  return Array.from(new Uint8Array(buf, debut, longueur))
+    .map(c => (c >= 32 && c < 127) ? String.fromCharCode(c) : "·").join("");
+}
+async function sha1Hex(buf) {
+  const hash = await crypto.subtle.digest("SHA-1", buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function traiter(fichier) {
+  romValide = false; romBuffer = null; bouton.disabled = true;
+  etat.style.display = "block";
+  etat.innerHTML = ligne("⏳", "attente", `Lecture de <strong>${fichier.name}</strong>…`);
+  try {
+    romBuffer = await fichier.arrayBuffer();
+  } catch (e) {
+    etat.innerHTML = ligne("✖", "ko", "Impossible de lire ce fichier. Réessaie depuis l’app Fichiers.");
+    return;
+  }
+  const taille = romBuffer.byteLength;
+  const tailleOk = taille === TAILLE_ATTENDUE;
+  let html = ligne(tailleOk ? "✔" : "✖", tailleOk ? "ok" : "ko",
+    `Taille : ${(taille/1048576).toFixed(2)} Mio ${tailleOk ? "(16 Mio attendus)" : "— 16 Mio attendus, ce n’est probablement pas la bonne ROM."}`);
+
+  let code = "", titre = "", version = null;
+  if (taille >= 0xC0) {
+    titre = texteAscii(romBuffer, 0xA0, 12).trim();
+    code = texteAscii(romBuffer, 0xAC, 4);
+    version = new Uint8Array(romBuffer, 0xBC, 1)[0];
+    const codeOk = code === "BPRE";
+    html += ligne(codeOk ? "✔" : "✖", codeOk ? "ok" : "ko",
+      `En-tête cartouche : <code>${titre || "?"}</code> · code <code>${code}</code>${codeOk ? " (Rouge Feu US)" : " — code BPRE attendu (Rouge Feu US)."}`);
+  }
+  etat.innerHTML = html + ligne("⏳", "attente", "Calcul de l’empreinte SHA1…");
+
+  let sha1 = "";
+  try { sha1 = await sha1Hex(romBuffer); }
+  catch (e) {
+    etat.innerHTML = html + ligne("✖", "ko",
+      "Ton navigateur bloque le calcul SHA1 ici (page non sécurisée). Ouvre ce site en HTTPS pour vérifier la ROM.");
+    return;
+  }
+  if (sha1 === SHA1_ATTENDU) {
+    html += ligne("✔", "ok", `Empreinte SHA1 conforme : c’est bien <strong>FireRed US 1.0</strong>, la version supportée.`);
+    romValide = tailleOk && code === "BPRE";
+  } else if (sha1 === SHA1_11) {
+    html += ligne("✖", "ko", "C’est <strong>FireRed US 1.1</strong>. La v0 ne supporte que la <strong>1.0</strong> pour l’instant — trouve une copie 1.0 de ta cartouche.");
+  } else {
+    html += ligne("✖", "ko",
+      `Empreinte SHA1 différente (<code>${sha1}</code>). Version, région ou ROM modifiée non supportée : il faut FireRed US 1.0 d’origine.`);
+  }
+  etat.innerHTML = html;
+  bouton.disabled = !romValide;
+  if (romValide) bouton.textContent = "⬇️ Générer rouge-feu-najib.zip";
+}
+
+/* --- Création ZIP en JS pur (méthode "store", sans compression) --- */
+const tableCrc = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = tableCrc[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function creerZip(fichiers) { // [{nom, donnees:Uint8Array}]
+  const enc = new TextEncoder();
+  const morceaux = [], central = [];
+  let offset = 0;
+  const maintenant = new Date();
+  const dosHeure = ((maintenant.getHours() << 11) | (maintenant.getMinutes() << 5) | (maintenant.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((maintenant.getFullYear() - 1980) << 9) | ((maintenant.getMonth() + 1) << 5) | maintenant.getDate()) & 0xFFFF;
+  for (const f of fichiers) {
+    const nom = enc.encode(f.nom);
+    const crc = crc32(f.donnees);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true); // noms en UTF-8
+    local.setUint16(8, 0, true);      // store
+    local.setUint16(10, dosHeure, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, f.donnees.length, true);
+    local.setUint32(22, f.donnees.length, true);
+    local.setUint16(26, nom.length, true);
+    morceaux.push(new Uint8Array(local.buffer), nom, f.donnees);
+
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true);
+    cen.setUint16(10, 0, true);
+    cen.setUint16(12, dosHeure, true);
+    cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, f.donnees.length, true);
+    cen.setUint32(24, f.donnees.length, true);
+    cen.setUint16(28, nom.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nom);
+    offset += 30 + nom.length + f.donnees.length;
+  }
+  const tailleCentral = central.reduce((s, m) => s + m.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true);
+  fin.setUint16(8, fichiers.length, true);
+  fin.setUint16(10, fichiers.length, true);
+  fin.setUint32(12, tailleCentral, true);
+  fin.setUint32(16, offset, true);
+  return new Blob([...morceaux, ...central, new Uint8Array(fin.buffer)], { type: "application/zip" });
+}
+
+bouton.addEventListener("click", async () => {
+  if (!romValide || !romBuffer) return;
+  bouton.disabled = true;
+  progres.style.display = "block"; barre.style.width = "15%";
+  try {
+    bouton.textContent = "⏳ Récupération du programme…";
+    const rep = await fetch("assets/rouge-feu-najib-v0.3dsx.b64");
+    if (!rep.ok) throw new Error("programme introuvable");
+    const b64 = (await rep.text()).replace(/\s+/g, "");
+    const brut = atob(b64);
+    const programme = new Uint8Array(brut.length);
+    for (let i = 0; i < brut.length; i++) programme[i] = brut.charCodeAt(i);
+    barre.style.width = "45%";
+    bouton.textContent = "⏳ Création du ZIP…";
+    await new Promise(r => setTimeout(r, 30)); // laisse l’UI respirer
+    const zip = creerZip([
+      { nom: "3ds/rouge-feu-najib-v0.3dsx", donnees: programme },
+      { nom: "3ds/rouge-feu-najib/firered.gba", donnees: new Uint8Array(romBuffer) }
+    ]);
+    barre.style.width = "100%";
+    const url = URL.createObjectURL(zip);
+    const a = document.createElement("a");
+    a.href = url; a.download = "rouge-feu-najib.zip";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    bouton.textContent = "✔ Package généré — à toi la 3DS !";
+  } catch (e) {
+    bouton.textContent = "✖ Échec — réessaie (connexion requise pour le programme)";
+    barre.style.width = "0";
+  } finally {
+    setTimeout(() => { bouton.disabled = !romValide; }, 1500);
+  }
+});
+</script>
+</body>
+</html>
