@@ -83,7 +83,7 @@ footer a{color:var(--rouge-fonce)}
 
   <section class="carte">
     <h2><span class="etape">2</span>Génère ton package</h2>
-    <p class="note">Le ZIP contiendra le programme <code>rouge-feu-najib-v0.1.3dsx</code>
+    <p class="note">Le ZIP contiendra le programme <code>rouge-feu-najib-v0.2.3dsx</code>
     et ta ROM renommée <code>firered.gba</code>, déjà rangés dans les bons dossiers.</p>
     <button id="generer" disabled>⬇️ Générer rouge-feu-najib.zip</button>
     <div id="progres"><div></div></div>
@@ -101,7 +101,7 @@ footer a{color:var(--rouge-fonce)}
     </ol>
     <p class="note">En jeu : boutons et Circle Pad fonctionnent, la sauvegarde est conservée
     dans <code>save.bin</code>. Pour quitter : <strong>L + R + START</strong> ou le bouton HOME.
-    Version v0.1 : pas encore de son, c’est normal.</p>
+    Version v0.2 debug : pas encore de son, c’est normal.</p>
   </section>
 </main>
 <footer>
@@ -181,7 +181,7 @@ async function traiter(fichier) {
     html += ligne("✔", "ok", `Empreinte SHA1 conforme : c’est bien <strong>FireRed US 1.0</strong>, la version supportée.`);
     romValide = tailleOk && code === "BPRE";
   } else if (sha1 === SHA1_11) {
-    html += ligne("✖", "ko", "C’est <strong>FireRed US 1.1</strong>. La v0.1 ne supporte que la <strong>1.0</strong> pour l’instant — trouve une copie 1.0 de ta cartouche.");
+    html += ligne("✖", "ko", "C’est <strong>FireRed US 1.1</strong>. La v0.2 ne supporte que la <strong>1.0</strong> pour l’instant — trouve une copie 1.0 de ta cartouche.");
   } else {
     html += ligne("✖", "ko",
       `Empreinte SHA1 différente (<code>${sha1}</code>). Version, région ou ROM modifiée non supportée : il faut FireRed US 1.0 d’origine.`);
@@ -271,7 +271,7 @@ bouton.addEventListener("click", async () => {
     bouton.textContent = "⏳ Création du ZIP…";
     await new Promise(r => setTimeout(r, 30)); // laisse l’UI respirer
     const zip = creerZip([
-      { nom: "3ds/rouge-feu-najib-v0.1.3dsx", donnees: programme },
+      { nom: "3ds/rouge-feu-najib-v0.2.3dsx", donnees: programme },
       { nom: "3ds/rouge-feu-najib/firered.gba", donnees: new Uint8Array(romBuffer) }
     ]);
     barre.style.width = "100%";
